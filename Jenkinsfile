@@ -13,23 +13,26 @@ pipeline {
 
         stage('Check Environment') {
             steps {
-                echo 'Checking Python installation...'
                 sh 'python3 --version'
-                sh 'python3 -m pip --version'
+                sh 'python3 -m venv --help'
             }
         }
 
         stage('Install Dependencies') {
             steps {
-                echo 'Installing application dependencies...'
-                sh 'python3 -m pip install -r requirements.txt'
+                echo 'Creating virtual environment...'
+                sh 'python3 -m venv .venv'
+
+                echo 'Installing dependencies...'
+                sh '.venv/bin/python -m pip install --upgrade pip'
+                sh '.venv/bin/python -m pip install -r requirements.txt'
             }
         }
 
         stage('Run Tests') {
             steps {
                 echo 'Running application tests...'
-                sh 'python3 -m pytest test_app.py -v'
+                sh '.venv/bin/python -m pytest test_app.py -v'
             }
         }
 
@@ -43,15 +46,15 @@ pipeline {
 
     post {
         success {
-            echo 'SUCCESS: Jenkins CI pipeline completed!'
+            echo 'SUCCESS: CI pipeline completed!'
         }
 
         failure {
-            echo 'FAILURE: Jenkins CI pipeline failed. Check console output.'
+            echo 'FAILURE: Check the failed stage in Console Output.'
         }
 
         always {
-            echo 'Jenkins pipeline execution completed.'
+            echo 'Pipeline execution completed.'
         }
     }
 }
