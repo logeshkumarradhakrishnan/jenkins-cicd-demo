@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -5,22 +6,30 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                echo 'Checking out source code...'
+                echo 'Checking out source code from GitHub...'
                 checkout scm
+            }
+        }
+
+        stage('Check Environment') {
+            steps {
+                echo 'Checking Python installation...'
+                sh 'python3 --version'
+                sh 'python3 -m pip --version'
             }
         }
 
         stage('Install Dependencies') {
             steps {
-                echo 'Installing Python dependencies...'
-                sh 'pip install -r requirements.txt'
+                echo 'Installing application dependencies...'
+                sh 'python3 -m pip install -r requirements.txt'
             }
         }
 
         stage('Run Tests') {
             steps {
                 echo 'Running application tests...'
-                sh 'python -m pytest test_app.py'
+                sh 'python3 -m pytest test_app.py -v'
             }
         }
 
@@ -29,6 +38,20 @@ pipeline {
                 echo 'Building Docker image...'
                 sh 'docker build -t jenkins-cicd-demo:latest .'
             }
+        }
+    }
+
+    post {
+        success {
+            echo 'SUCCESS: Jenkins CI pipeline completed!'
+        }
+
+        failure {
+            echo 'FAILURE: Jenkins CI pipeline failed. Check console output.'
+        }
+
+        always {
+            echo 'Jenkins pipeline execution completed.'
         }
     }
 }
